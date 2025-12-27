@@ -1,0 +1,32 @@
+SELECT        sut_id, musteri_kodu, sut_fiyat, sut_lt, sut_tutar, tarih
+FROM            alinan_sut
+WHERE        sut_lt <
+                             (SELECT        AVG(sut_lt) AS Expr1
+                               FROM            alinan_sut)
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+SELECT        alinan_sut.musteri_kodu, SUM(alinan_sut.sut_tutar) AS Expr1, SUM(verilen_urun.urun_tutar) AS Expr2
+FROM            alinan_sut INNER JOIN
+                         verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+GROUP BY alinan_sut.musteri_kodu
+ORDER BY alinan_sut.musteri_kodu DESC
+////////////////////////////////
+create procedure musteri_hesap_getir 
+@p1 int
+as begin
+SELECT        alinan_sut.musteri_kodu, SUM(alinan_sut.sut_tutar) AS  toplam_sut, SUM(verilen_urun.urun_tutar) AS toplam_yem
+FROM            alinan_sut INNER JOIN
+                         verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodU
+Where (alinan_sut.musteri_kodu = @p1)
+GROUP BY alinan_sut.musteri_kodu
+end
+//////////////////////////////////////////
+create procedure alacakli_buay
+(@tarih1 date,
+@tarih2 date
+)
+as 
+begin 
+SELECT SUM (sut_tutar)
+FROM alinan_sut
+WHERE tarih BETWEEN @tarih1 AND @tarih2;
+end
